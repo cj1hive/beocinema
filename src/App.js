@@ -62,8 +62,10 @@ export default function App() {
       <NumResaults movies={movies} /></NavBar>
       <Main>  
       <Box><MovieList movies={movies}></MovieList></Box>
-      <Box><WatchedSummery watched={watched} />
-//           <WatchedMovieList watched={watched} /></Box>
+      <Box>
+        <WatchedSummery watched={watched} />
+        <WatchedMovieList watched={watched} />
+           </Box>
       </Main>
     </>
   );
