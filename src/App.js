@@ -1,13 +1,13 @@
 import { FOCUSABLE_SELECTOR } from "@testing-library/user-event/dist/utils";
-import { useState } from "react";
+import { Children, useState } from "react";
 
 const tempMovieData = [
   {
-    imdbID: "tt1375666",
-    Title: "Inception",
-    Year: "2010",
+    imdbID: "tt14452776",
+    Title: "The Bear",
+    Year: "2022",
     Poster:
-      "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg",
+      "https://upload.wikimedia.org/wikipedia/en/7/74/The_Bear_2022_FX.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
   },
   {
     imdbID: "tt0133093",
@@ -27,13 +27,13 @@ const tempMovieData = [
 
 const tempWatchedData = [
   {
-    imdbID: "tt1375666",
-    Title: "Inception",
-    Year: "2010",
+    imdbID: "tt14452776",
+    Title: "The Bear",
+    Year: "2022",
     Poster:
-      "https://m.media-amazon.com/images/M/MV5BMjAxMzY3NjcxNF5BMl5BanBnXkFtZTcwNTI5OTM0Mw@@._V1_SX300.jpg",
-    runtime: 148,
-    imdbRating: 8.8,
+      "https://upload.wikimedia.org/wikipedia/en/7/74/The_Bear_2022_FX.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original",
+    runtime: 30,
+    imdbRating: 8.5,
     userRating: 10,
   },
   {
@@ -56,18 +56,21 @@ export default function App() {
 
   return (
     <>
-      <NavBar movies={movies} />
-      <Main movies={movies} />
+      <NavBar>      
+      <Search />
+      <NumResaults movies={movies} /></NavBar>
+      <Main>  
+      <ListBox><MovieList movies={movies}></MovieList></ListBox>
+      <WatchedBox /></Main>
     </>
   );
 }
 
-function NavBar({ movies }) {
+function NavBar({ children }) {
   return (
     <nav className="nav-bar">
-      <Logo />
-      <Search />
-      <NumResaults movies={movies} />
+            <Logo />
+            {children}
     </nav>
   );
 }
@@ -98,15 +101,14 @@ function NumResaults({ movies }) {
     </p>
   );
 }
-function Main({ movies }) {
+function Main({ children }) {
   return (
     <main className="main">
-      <ListBox movies={movies} />
-      <WatchedBox />
+      { children }
     </main>
   );
 }
-function ListBox({ movies }) {
+function ListBox({ children }) {
   const [isOpen1, setIsOpen1] = useState(true);
 
   return (
@@ -117,7 +119,7 @@ function ListBox({ movies }) {
       >
         {isOpen1 ? "–" : "+"}
       </button>
-      {isOpen1 && <MovieList movies={movies} />}
+      {isOpen1 && children }
     </div>
   );
 }
