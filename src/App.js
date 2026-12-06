@@ -7,10 +7,19 @@ const KEY = "70cc0414";
 export default function App() {
   const [movies, setMovies] = useState([]);
   const [watched, setWatched] = useState([]);
+  const [isLoading, setIsloading] = useState(false);
   useEffect(function () {
-    fetch(`http://www.omdbapi.com/?apikey=${KEY}&s=the bear`)
-      .then((res) => res.json())
-      .then((data) => setMovies(data.Search));
+    async function fetchMovie() {
+      setIsloading(true);
+      const res = await fetch(
+        `http://www.omdbapi.com/?apikey=${KEY}&s=the bear`,
+      );
+      const data = await res.json();
+      setMovies(data.Search);
+      console.log(data.Search);
+      setIsloading(false);
+    }
+    fetchMovie();
   }, []);
 
   return (
@@ -20,9 +29,7 @@ export default function App() {
         <NumResaults movies={movies} />
       </NavBar>
       <Main>
-        <Box>
-          <MovieList movies={movies}></MovieList>
-        </Box>
+        <Box>{isLoading ? <Loader /> : <MovieList movies={movies} />}</Box>
         <Box>
           <WatchedSummery watched={watched} />
           <WatchedMovieList watched={watched} />
@@ -31,7 +38,9 @@ export default function App() {
     </>
   );
 }
-
+function Loader() {
+  return <p className="loader">Loading...</p>;
+}
 function NavBar({ children }) {
   return (
     <nav className="nav-bar">
