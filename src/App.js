@@ -8,16 +8,26 @@ export default function App() {
   const [movies, setMovies] = useState([]);
   const [watched, setWatched] = useState([]);
   const [isLoading, setIsloading] = useState(false);
+  const [error, setError] = useState("");
   useEffect(function () {
     async function fetchMovie() {
       setIsloading(true);
-      const res = await fetch(
-        `http://www.omdbapi.com/?apikey=${KEY}&s=the bear`,
-      );
-      const data = await res.json();
-      setMovies(data.Search);
-      console.log(data.Search);
-      setIsloading(false);
+      try {
+        const res = await fetch(
+          `http://www.omdbapi.com/?apikey=${KEY}&s=the bear`,
+        );
+        if (!res.ok) throw new Error("something went worng with fetching");
+        setError();
+        const data = await res.json();
+        if (data.Response === "false") throw new Error("Movie is not found");
+        setMovies(data.Search);
+        console.log(data.Search);
+      } catch (err) {
+        console.error(err.message);
+        setError(err.message);
+      } finally {
+        setIsloading(false);
+      }
     }
     fetchMovie();
   }, []);
@@ -29,7 +39,12 @@ export default function App() {
         <NumResaults movies={movies} />
       </NavBar>
       <Main>
-        <Box>{isLoading ? <Loader /> : <MovieList movies={movies} />}</Box>
+        <Box>
+          {/* {isLoading ? <Loader /> : <MovieList movies={movies} />} */}
+          {isLoading && <Loader />}
+          {!isLoading && !error && <MovieList movies={movies} />}
+          {error && <ErrorMessage message={error} />}
+        </Box>
         <Box>
           <WatchedSummery watched={watched} />
           <WatchedMovieList watched={watched} />
@@ -38,6 +53,15 @@ export default function App() {
     </>
   );
 }
+function ErrorMessage({ message }) {
+  return (
+    <p className="error">
+      <span>😂🫵</span>
+      {message}
+    </p>
+  );
+}
+
 function Loader() {
   return <p className="loader">Loading...</p>;
 }
