@@ -1,5 +1,5 @@
 import { Children, useEffect, useState } from "react";
-
+import StarRating from "./StarRating";
 const average = (arr) =>
   arr.reduce((acc, cur, i, arr) => acc + cur / arr.length, 0);
 const KEY = "70cc0414";
@@ -81,12 +81,69 @@ export default function App() {
 }
 
 function MovieDetails({ selectedId, onCloseMovie }) {
+  const [movie, setMovies] = useState({});
+  const [isloading, setIsloading] = useState(false);
+  const {
+    Title,
+    Runtime,
+    Released,
+    Poster,
+    Genre,
+    imdbRating,
+    Plot,
+    Actors,
+    Director,
+  } = movie;
+  useEffect(
+    function () {
+      async function getMovieDetailes() {
+        setIsloading(true);
+        const res = await fetch(
+          `http://www.omdbapi.com/?apikey=${KEY}&i=${selectedId}`,
+        );
+        const data = await res.json();
+        setMovies(data);
+        setIsloading(false);
+      }
+      getMovieDetailes();
+    },
+    [selectedId],
+  );
   return (
     <div className="details">
-      <button className="btn-close" onClick={onCloseMovie}>
-        &larr;
-      </button>
-      {selectedId}
+      {isloading ? (
+        <Loader />
+      ) : (
+        <>
+          <header>
+            <button className="btn-back" onClick={onCloseMovie}>
+              &larr;
+            </button>
+            <img src={Poster} alt={`poster of ${Movie}`} />
+            <div className="details-overview">
+              <h2>{Title}</h2>
+              <p>
+                {Released} &bull; {Runtime}
+              </p>
+              <p>{Genre}</p>
+              <p>
+                <span>⭐</span>
+                {imdbRating}
+              </p>
+            </div>
+          </header>
+          <section>
+            <div className="rating">
+              <StarRating maxRating={10} size={24} />
+            </div>
+            <p>
+              <em>{Plot}</em>
+            </p>
+            <p>starring {Actors}</p>
+            <p>starring {Director}</p>
+          </section>
+        </>
+      )}
     </div>
   );
 }
@@ -175,28 +232,6 @@ function Movie({ movie, onSelectMovie }) {
     </li>
   );
 }
-// function WatchedBox() {
-//   const [watched, setWatched] = useState(tempWatchedData);
-
-//   const [isOpen2, setIsOpen2] = useState(true);
-
-//   return (
-//     <div className="box">
-//       <button
-//         className="btn-toggle"
-//         onClick={() => setIsOpen2((open) => !open)}
-//       >
-//         {isOpen2 ? "–" : "+"}
-//       </button>
-//       {isOpen2 && (
-//         <>
-//           <WatchedSummery watched={watched} />
-//           <WatchedMovieList watched={watched} />
-//         </>
-//       )}
-//     </div>
-//   );
-// }
 function WatchedSummery({ watched }) {
   const avgImdbRating = average(watched.map((movie) => movie.imdbRating));
   const avgUserRating = average(watched.map((movie) => movie.userRating));
